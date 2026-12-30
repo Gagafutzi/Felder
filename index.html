@@ -5629,7 +5629,7 @@ const Schweben = (() => {
      Ab dem zweiten Lauf sind sie sechsmal hintereinander dran: Das ist die Grundlinie, denn am Anfang wird man schon durch die Quadrate selbst schneller. Danach erst wieder, wenn seit dem letzten Mal ABSTAND Minuten geübt wurde, damit sie ungeübt bleiben.
      Bricht jemand mittendrin ab, geht es beim nächsten Lauf mit dem nächsten Quadrat weiter. gemessen: nur die neuen Quadrate, die alten von vor dem 27. Dezember 2026 stehen noch im Stand, siehe quadrat.js */
   const JEDES = Quadrate.ARTEN.length, GRUNDLINIE = 6, ABSTAND = 40, gemessen = () => stand.quadrate.filter(q => Quadrate.ARTEN.includes(q[0])), geuebteMinuten = () => Math.round(Object.values(stand.je).reduce((s, j) => s + (j?.sekunden || 0), 0) / 60);
-  const faellig = () => { const l = gemessen(), n = l.length; return stand.laeufe > 0 && (n % JEDES > 0 || n < GRUNDLINIE * JEDES || geuebteMinuten() - l.at(-1).split(" ")[3] >= ABSTAND); };
+  const faellig = () => false;
   const QUADRATART = { a: "leicht", b: "auf einen Blick, drei zugleich", c: "auf einen Blick, vier zugleich" }, platz = i => `Zeile ${Math.floor(i / Quadrate.N) + 1}, Spalte ${i % Quadrate.N + 1}`;
   function vergleiche(lauf) {
     const n = gemessen().length, da = z.lauf === lauf ? z : { pfad: "runden/" + neueId(), protokoll: { zeit: jetzt(), lauf: lauf.id, hoehe: lauf.hoehe, relation: "quadrat", name: "Zum Vergleich", quelle: "seite", fertig: false, richtig: 0, gefragt: 0, dauer: 0, aufgaben: [] } };
@@ -5651,7 +5651,7 @@ const Schweben = (() => {
     [...$("antwort").children].forEach((b, i) => { b.disabled = true; b.className = q.wahl[i] === q.soll ? "gut" : i === q.gewaehlt ? "schlecht" : ""; });
     $("grund").replaceChildren(el("p", `${ok ? T("Richtig.") : q.art === "a" ? T`Dort gehört ${T(Quadrate.ZEICHEN[q.soll])} hin.` : q.reihe ? T`In der Zeile ist für ${T(Quadrate.ZEICHEN[q.soll])} sonst nichts frei.` : T`In der Spalte ist für ${T(Quadrate.ZEICHEN[q.soll])} sonst nichts frei.`} ${rest > 1 ? T`Noch ${zahlwort(rest)}.` : rest ? T("Noch eins.") : T("Jetzt geht der Lauf los.")}`, ok ? "gut" : "falsch")); $("weiter").hidden = false; $("weiter").focus({ preventScroll: true });
   }
-  const nachQuadrat = () => { clearTimeout(gleich); return gemessen().length % JEDES ? vergleiche(z.lauf) : runde(z.lauf); };
+  const nachQuadrat = () => { clearTimeout(gleich); return runde(z.lauf); };
   /* Was der Vergleich bisher sagt. Das erste Mal zählt nicht, dort liest man noch, worum es geht. Verglichen werden die fünf Male danach mit den letzten sechs, und zwar nur die beiden schweren Arten, jede für sich.
      Zeiten zählen nur mit Fokus. Gibt es davon auf jeder Seite von jeder Art drei, wird mit dem Logarithmus der Zeit gerechnet, sonst nur mit den Treffern. Ein Fehler zählt wie die doppelte Zeit, mindestens eine Minute. t sagt, wie viel größer der Unterschied ist als das, was der Zufall im Mittel ausmacht. Die Grenze ist hoch, weil der Satz nach jedem Lauf dasteht: Ändert sich nichts, steht in 20 Malen nur mit 1 bis 9 % je einmal „mehr als Zufall“ da. Dafür fällt oft erst auf, wenn es um die Hälfte schneller geht. leicht: die Zeit für die leichten, die misst nur das Hinsehen und Tippen. */
   function vergleich() {
@@ -6110,7 +6110,7 @@ const Schweben = (() => {
   function weiter() { if ($("antwort").hidden) return siehNach(false); if (z.ansicht === "grund-felder" && richte?.()) return; ({ merken: frage, "frage-satz": () => grundSatz(true), "gut-felder": naechster, "grund-felder": naechster, "grund-satz": naechster, "gut-quadrat": nachQuadrat })[z.ansicht]?.(); }
   /* Zeichnet eine unterbrochene Runde wieder auf: nach dem Gespräch mit Claude und nach einer neuen Fassung der Seite. */
   function zeichne({ ansicht, gewaehlt }) {
-    if (ansicht === "quadrat") return frageQuadrat(); if (ansicht === "gut-quadrat") return nachQuadrat(); if (ansicht === "start") return start(); if (ansicht === "bilanz" || ansicht === "regeln") return bilanz(); if (ansicht === "merken") return merken(); if (ansicht === "gut-felder" || ansicht === "bild") return naechster();
+    if (ansicht === "quadrat" || ansicht === "gut-quadrat") return nachQuadrat(); if (ansicht === "start") return start(); if (ansicht === "bilanz" || ansicht === "regeln") return bilanz(); if (ansicht === "merken") return merken(); if (ansicht === "gut-felder" || ansicht === "bild") return naechster();
     if (ansicht.endsWith("satz")) { frageSatz(); gewaehlt.forEach(druecke); if (ansicht.startsWith("grund")) grundSatz(false); } else { const { tipps = [], nachgesehen = 0 } = z; frage(); z.gewaehlt = gewaehlt; z.tipps = tipps; z.nachgesehen = nachgesehen; if (ansicht.startsWith("grund")) return loesung(false); gewaehlt.forEach(haken); if (z.verdeckt) siehNach(true); }
   }
 
